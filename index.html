@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nicolas Wajs · Product &amp; AI delivery</title>
+<meta name="description" content="Nicolas Wajs — senior product &amp; project lead in financial data and AI. Ex-Reuters, Sophis/Finastra, Opensee. Paris.">
+<meta name="theme-color" content="#0b2a5b">
+<meta property="og:title" content="Nicolas Wajs · Product &amp; AI delivery">
+<meta property="og:description" content="Financial data, risk platforms and AI agents — what I build and how I lead.">
+<meta property="og:image" content="https://nicolasws.github.io/assets/omdxl-dashboard.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0b1b33; --mute:#5b6b82; --line:#e3e8ef; --accent:#1d4ed8; --navy:#0b2a5b; --card:#f5f8fc; --body:#2b3a50;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  .label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+  /* banner */
+  .banner{background:var(--navy);padding:12px 0}
+  .banner .label{color:#c7d4ea}
+  .banner b{color:#fff!important}
+  .banner .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .banner b{color:var(--accent);font-weight:500}
+
+  /* hero */
+  .hero{padding:88px 0 56px}
+  .hero-grid{display:grid;grid-template-columns:1fr 260px;gap:48px;align-items:center}
+  .ident{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  .ident img{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);padding:14px;box-shadow:0 10px 30px rgba(11,42,91,.08)}
+  .card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;filter:grayscale(.15)}
+  .card .cap{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:12px;display:flex;justify-content:space-between}
+  .card .cap b{color:var(--accent);font-weight:500}
+  h1{font-size:clamp(40px,7vw,68px);font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--navy)}
+  .tag{margin-top:20px;font-size:clamp(17px,2.2vw,21px);color:var(--body);max-width:680px}
+  .tag .dot{color:var(--accent);padding:0 6px}
+  
+  /* contact */
+  .contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+  .btn{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;border:1px solid #c9d3e0;padding:10px 16px;transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  section:nth-of-type(odd){background:#fafcff}
+  h2{color:var(--navy);font-size:clamp(22px,3.4vw,30px);font-weight:800;letter-spacing:-.01em;text-transform:uppercase;margin:10px 0 32px}
+
+  /* path */
+  .path{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+  .step{background:var(--bg);padding:20px}
+  .step .yr{font-family:var(--mono);font-size:12px;color:var(--accent)}
+  .step h3{font-size:17px;margin:6px 0 4px}
+  .step p{font-size:14px;color:var(--mute)}
+
+  /* projects */
+  .proj{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:32px 0;border-bottom:1px solid var(--line)}
+  .proj:last-child{border-bottom:0}
+  .num{font-family:var(--mono);font-size:14px;color:var(--accent);padding-top:6px}
+  .kind{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+  .proj h3{color:var(--navy);font-size:26px;font-weight:800;letter-spacing:-.01em;margin:4px 0 10px;display:flex;align-items:center;gap:12px}
+  .proj h3 img{width:34px;height:34px;border-radius:50%}
+  .proj p{color:var(--body);max-width:640px}
+  .stack{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .stack span{font-family:var(--mono);font-size:11.5px;border:1px solid #d6e0ee;background:var(--card);color:#34507a;padding:3px 8px}
+  .links{display:flex;flex-wrap:wrap;gap:18px;font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  .links a{border-bottom:1px solid #9fb3d1;padding-bottom:2px}
+  .links a:hover{color:var(--accent);border-color:var(--accent)}
+  .links .off{color:var(--mute)}
+  .shot{margin-top:20px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(11,42,91,.10);display:block;width:100%;height:auto}
+
+  .credit{margin-top:10px;font-size:14.5px;color:var(--mute);border-left:3px solid var(--accent);padding-left:12px}
+  .credit strong{color:var(--navy)}
+  .vcard{display:grid;grid-template-columns:1fr 220px;gap:32px;align-items:center;background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);padding:32px;box-shadow:0 14px 40px rgba(11,42,91,.10);max-width:760px}
+  .vcard .who{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .vcard .who img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+  .vcard .name{font-size:24px;font-weight:800;color:var(--navy);line-height:1.1}
+  .vcard .role{color:var(--body);font-size:15px;margin-top:4px}
+  .vcard dl{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;font-size:15px;margin-bottom:22px}
+  .vcard dt{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+  .vcard dd a{color:var(--accent)}
+  .qr{text-align:center}
+  .qr img{width:100%;max-width:200px;border:1px solid var(--line);padding:6px;background:#fff}
+  .qr p{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:8px}
+  footer{border-top:1px solid var(--line);padding:28px 0 48px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  @media (max-width:720px){
+    .path{grid-template-columns:1fr 1fr}
+    .proj{grid-template-columns:1fr;gap:6px}
+    .hero-grid{grid-template-columns:1fr}
+    .card{max-width:240px;order:-1}
+    .vcard{grid-template-columns:1fr;padding:22px}
+    .qr{order:-1}
+  }
+</style>
+</head>
+<body>
+
+<div class="banner"><div class="wrap">
+  <span class="label">Open to <b>Senior PM · AI &amp; Data Delivery</b> roles</span>
+  <span class="label">Paris · Remote</span>
+</div></div>
+
+<header class="hero"><div class="wrap hero-grid">
+  <div>
+    <div class="ident">
+      <img src="https://avatars.githubusercontent.com/u/63798552?v=4" alt="GitHub avatar of NicolasWs">
+      <span class="label">github.com/NicolasWs</span>
+    </div>
+    <h1>Nicolas Wajs</h1>
+    <p class="tag">Product &amp; delivery lead for financial data platforms<span class="dot">·</span>I build AI agents and data pipelines to understand them from the inside.</p>
+
+    <div class="contact">
+      <a class="btn primary" href="mailto:nicolas.wajs@gmail.com">Email</a>
+      <a class="btn" href="https://www.linkedin.com/in/nicolaswajs" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn" href="https://github.com/NicolasWs" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn" href="#contact">Contact card</a>
+    </div>
+  </div>
+
+  <figure class="card">
+    <!-- Put your LinkedIn photo at assets/portrait.jpg; until then the GitHub avatar is shown -->
+    <img src="assets/portrait.jpg" alt="Portrait of Nicolas Wajs"
+         onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/63798552?v=4'">
+    <figcaption class="cap"><span>Nicolas Wajs</span><b>Paris</b></figcaption>
+  </figure>
+</div></header>
+
+<section><div class="wrap">
+  <p class="label">Path</p>
+  <h2>Where I come from</h2>
+  <div class="path">
+    <div class="step"><span class="yr">Early career</span><h3>Reuters</h3><p>Market data and financial information.</p></div>
+    <div class="step"><span class="yr">2011 – 2022</span><h3>Sophis → Misys → Finastra</h3><p>Fusion Invest — portfolio &amp; risk management platform.</p></div>
+    <div class="step"><span class="yr">2022 – 2025</span><h3>Opensee</h3><p>Large-scale financial data analytics.</p></div>
+    <div class="step"><span class="yr">2025 – now</span><h3>AI &amp; data delivery</h3><p>Agents, data pipelines, training for teams adopting AI.</p></div>
+  </div>
+</div></section>
+
+<section id="projects"><div class="wrap">
+  <p class="label">Projects</p>
+  <h2>What I've built</h2>
+
+  <article class="proj">
+    <div class="num">01</div>
+    <div>
+      <span class="kind">Data product · Finance</span>
+      <h3>OpenMarketDataXL</h3>
+      <p>Free European market data — equities, FX, €STR, the euro-area AAA curve, fundamentals — delivered where analysts actually work: Excel, spreadsheets and notebooks. A daily pipeline loads public sources, quality checks run with every load, and an Excel add-in exposes <code>OMD_*</code> functions in any cell. A live Bloomberg-style dashboard in Quadratic sits on the same views.</p>
+      <div class="stack"><span>OpenBB</span><span>Dagster</span><span>dlt</span><span>ClickHouse</span><span>xlwings</span><span>Quadratic</span><span>Python</span></div>
+      <div class="links"><span class="off">Repo private · demo on request</span></div>
+      <img class="shot" src="assets/omdxl-dashboard.jpg" alt="OpenMarketDataXL live dashboard in Quadratic: CAC 40 and S&amp;P 500 tiles and a 44-name watchlist" loading="lazy">
+    </div>
+  </article>
+
+  <article class="proj">
+    <div class="num">02</div>
+    <div>
+      <span class="kind">AI app · HR &amp; well-being · École polytechnique</span>
+      <h3><img src="assets/qvtalk-logo.png" alt="">QVTalk</h3>
+      <p>A multi-agent assessment platform for quality of working life. Four specialised agents — H@WTalk (working conditions), LeanTalk (management practices), SoftScan (soft skills) and RoadMapper (synthesis into a manager roadmap) — with role-based access, conversation privacy, feedback and cost tracking, and switching between OpenAI, Gemini and Mistral.</p>
+      <p class="credit">Developed at <strong>École polytechnique</strong> with input from researchers and professors Erwan Le Pennec, Yohann Garcia and Florence Duboc. Project team: Robin Henocque, PhD in medical engineering, Laurent Adam and Nicolas Wajs.</p>
+      <div class="stack"><span>Multi-agent</span><span>OpenAI</span><span>Gemini</span><span>Mistral</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span></div>
+      <div class="links">
+        <a href="https://www.qvtalk.fr" target="_blank" rel="noopener">qvtalk.fr ↗</a>
+        <a href="https://nicolasws.github.io/qvtalkwebsite/" target="_blank" rel="noopener">Market quadrant ↗</a>
+        <a href="https://github.com/NicolasWs/NicolasWs.github.io/tree/main/docs/qvtalk" target="_blank" rel="noopener">Presentation &amp; documents ↗</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="proj">
+    <div class="num">03</div>
+    <div>
+      <span class="kind">Voice AI · Elderly care</span>
+      <h3>GrandDaddy AI Assistant</h3>
+      <p>A daily AI companion for elderly people. Its voice agent, DaddyCall, phones them in French, holds a real conversation about mood, medication and pain, then combines what it heard with passive Withings data (sleep, steps, heart rate) into one summary for the family. Proof of concept, built with a voice agent and a post-call analysis pipeline.</p>
+      <div class="stack"><span>ElevenLabs</span><span>Claude Haiku</span><span>Twilio</span><span>Withings</span><span>Telegram</span><span>Supabase</span><span>Python</span></div>
+      <div class="links">
+        <!-- TODO: share the Claude artifact "DaddyCall prototype" with "anyone with the link" so this works for visitors -->
+        <a href="https://claude.ai/artifact/7TGESvtSc7bL5rsJ9wbMad" target="_blank" rel="noopener">Interactive prototype ↗</a>
+        <a href="https://granddaddycall.onrender.com/" target="_blank" rel="noopener">Web demo ↗</a>
+              </div>
+    </div>
+  </article>
+
+  <article class="proj">
+    <div class="num">04</div>
+    <div>
+      <span class="kind">Agentic workflow · Job search</span>
+      <h3>cv-job-match</h3>
+      <p>A job-search pipeline that splits cheap work from judgment work. n8n scrapes and filters LinkedIn every week; Claude scores roles against the CV and builds tailored application packages on demand, with human review before anything is sent. The point: never pay an LLM to write 76 cover letters you'll never send.</p>
+      <div class="stack"><span>n8n</span><span>Apify</span><span>Claude</span><span>Human-in-the-loop</span><span>Google Drive</span></div>
+      <div class="links"><a href="https://github.com/NicolasWs/cv-job-match" target="_blank" rel="noopener">Code ↗</a></div>
+    </div>
+  </article>
+
+  <article class="proj">
+    <div class="num">05</div>
+    <div>
+      <span class="kind">Course · 50 hours</span>
+      <h3>AI-Augmented Project Leader</h3>
+      <p>A 50-hour module for project leaders of IT, data and AI transformations. Every chapter shows a classic tool — MS Project, Jira, Excel, PowerPoint, BI, the post-it wall — as it was used before 2022 and as it is used now with data and AI: who feeds it, how fast, and what the project leader still has to check. Built on the 12 axes of a data &amp; AI programme and six running case studies.</p>
+      <div class="stack"><span>Copilot</span><span>Rovo</span><span>Python in Excel</span><span>Transformation mapping</span><span>Workshops</span></div>
+      <!-- TODO: add a public link (syllabus or deck) when ready -->
+      <div class="links"><span class="off">Syllabus on request</span></div>
+    </div>
+  </article>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <p class="label">Contact</p>
+  <h2>Let's talk</h2>
+  <div class="vcard">
+    <div>
+      <div class="who">
+        <img src="assets/portrait.jpg" alt="" onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/63798552?v=4'">
+        <div><div class="name">Nicolas Wajs</div><div class="role">Senior Product &amp; AI / Data Delivery Lead</div></div>
+      </div>
+      <dl>
+        <dt>Email</dt><dd><a href="mailto:nicolas.wajs@gmail.com">nicolas.wajs@gmail.com</a></dd>
+        <dt>Based in</dt><dd>Paris, France</dd>
+        <dt>GitHub</dt><dd><a href="https://github.com/NicolasWs" target="_blank" rel="noopener">github.com/NicolasWs</a></dd>
+        <dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/nicolaswajs" target="_blank" rel="noopener">linkedin.com/in/nicolaswajs</a></dd>
+      </dl>
+      <a class="btn primary" href="nicolas-wajs.vcf" download>Save contact</a>
+    </div>
+    <div class="qr">
+      <img src="assets/qr-contact.png" alt="QR code that adds Nicolas Wajs to your contacts">
+      <p>Scan to save contact</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="label">© Nicolas Wajs · 2026</span>
+  <a class="label" href="#projects">Projects ↑</a>
+</div></footer>
+
+</body>
+</html>

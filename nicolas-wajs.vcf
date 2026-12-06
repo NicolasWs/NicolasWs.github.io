@@ -1,0 +1,12 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Wajs;Nicolas;;;
+FN:Nicolas Wajs
+TITLE:Senior Product & AI/Data Delivery Lead
+EMAIL;TYPE=INTERNET:nicolas.wajs@gmail.com
+ADR;TYPE=WORK:;;;Paris;;;France
+URL:https://nicolasws.github.io
+X-SOCIALPROFILE;TYPE=github:https://github.com/NicolasWs
+X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/nicolaswajs
+URL;TYPE=linkedin:https://www.linkedin.com/in/nicolaswajs
+END:VCARD
