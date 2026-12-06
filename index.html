@@ -103,7 +103,10 @@
   .id-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
   .id-open{font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:#fff;display:flex;align-items:center;gap:10px}
   .pulse{flex-shrink:0;width:9px;height:9px;border-radius:50%;background:#5fd38d;box-shadow:0 0 0 4px rgba(95,211,141,.18)}
-  .id-cities{font-family:var(--mono);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:#93a7c8;margin-top:8px;padding-left:19px}
+  .id-cities{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;line-height:1.7;max-width:560px;text-transform:uppercase;color:#93a7c8;margin-top:8px;padding-left:19px}
+  .id-cities span{display:inline-block;white-space:nowrap}
+  .id-cities span:not(:last-child)::after{content:"·";margin:0 .7em;opacity:.7}
+  .id-cities span:nth-child(4)::after{content:none}
   .id-photo{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid #0a1f45;box-shadow:0 0 0 1px rgba(255,255,255,.18);background:#132f60}
   .id-name{display:flex;align-items:baseline;gap:18px}
   .id-name h1{font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:clamp(30px,4.6vw,46px);letter-spacing:-.01em;color:#fff;line-height:1}
@@ -123,6 +126,8 @@
     .proj{grid-template-columns:1fr;gap:6px}
     .idcard{aspect-ratio:auto;padding:24px;gap:36px}
     .id-photo{width:76px;height:76px}
+    .id-cities .br{display:none}
+    .id-cities span:nth-child(4)::after{content:"·"}
     .id-bottom{flex-direction:column;align-items:flex-start}
     .id-mark{align-items:flex-start}
     .id-x{align-items:flex-start}
@@ -139,7 +144,8 @@
     <div class="id-top">
       <div>
         <p class="id-open"><span class="pulse"></span>Open for partnerships &amp; senior roles</p>
-        <p class="id-cities">Paris · Romandie · Belgium</p>
+        <!-- Places: edit this line whenever your target locations change -->
+        <p class="id-cities"><span>Paris</span><span>Belgium</span><span>Luxembourg</span><span>Switzerland</span><br class="br"><span>England</span><span>Germany</span><span>Spain</span><span>Italy</span></p>
       </div>
       <!-- Put your LinkedIn photo at assets/portrait.jpg; until then the GitHub avatar is shown -->
       <img class="id-photo" src="assets/portrait.jpg" alt="Portrait of Nicolas Wajs"
