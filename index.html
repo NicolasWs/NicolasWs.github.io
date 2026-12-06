@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Newsreader:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#ffffff; --fg:#0b1b33; --mute:#5b6b82; --line:#e3e8ef; --accent:#1d4ed8; --navy:#0b2a5b; --card:#f5f8fc; --body:#2b3a50;
@@ -34,7 +34,7 @@
   .banner b{color:var(--accent);font-weight:500}
 
   /* hero */
-  .hero{padding:88px 0 56px}
+  .hero{padding:56px 0 48px}
   .hero-grid{display:grid;grid-template-columns:1fr 260px;gap:48px;align-items:center}
   .ident{display:flex;align-items:center;gap:12px;margin-bottom:28px}
   .ident img{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
@@ -93,14 +93,37 @@
   .qr{text-align:center}
   .qr img{width:100%;max-width:200px;border:1px solid var(--line);padding:6px;background:#fff}
   .qr p{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:8px}
+  .idcard{position:relative;max-width:840px;aspect-ratio:1.9/1;min-height:360px;border-radius:22px;padding:36px 40px;color:#e8eef8;
+    background:radial-gradient(120% 90% at 85% 0%,#1d3f7a 0%,#0b2a5b 45%,#071a3a 100%);
+    box-shadow:0 0 0 1px rgba(11,42,91,.25),0 24px 60px rgba(11,42,91,.28);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .idcard::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.07) 55%,transparent 70%);pointer-events:none}
+  .id-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+  .id-open{font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:#fff;display:flex;align-items:center;gap:10px}
+  .pulse{flex-shrink:0;width:9px;height:9px;border-radius:50%;background:#5fd38d;box-shadow:0 0 0 4px rgba(95,211,141,.18)}
+  .id-cities{font-family:var(--mono);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:#93a7c8;margin-top:8px;padding-left:19px}
+  .id-photo{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid #0a1f45;box-shadow:0 0 0 1px rgba(255,255,255,.18);background:#132f60}
+  .id-name{display:flex;align-items:baseline;gap:18px}
+  .id-name h1{font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:clamp(30px,4.6vw,46px);letter-spacing:-.01em;color:#fff;line-height:1}
+  .id-post{font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;color:#93a7c8}
+  .id-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+  .id-tags p{font-family:var(--mono);font-size:13px;color:#b5c3db;letter-spacing:.04em;margin-top:6px}
+  .id-mark{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .id-x{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#93a7c8;font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+  .id-x:hover{color:#fff}
+  .id-stamp{font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:19px;color:#dbe4f3}
+  .creds .path{grid-template-columns:repeat(3,1fr)}
   footer{border-top:1px solid var(--line);padding:28px 0 48px}
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
   @media (max-width:720px){
     .path{grid-template-columns:1fr 1fr}
     .proj{grid-template-columns:1fr;gap:6px}
-    .hero-grid{grid-template-columns:1fr}
-    .card{max-width:240px;order:-1}
+    .idcard{aspect-ratio:auto;padding:24px;gap:36px}
+    .id-photo{width:76px;height:76px}
+    .id-bottom{flex-direction:column;align-items:flex-start}
+    .id-mark{align-items:flex-start}
+    .id-x{align-items:flex-start}
+    .creds .path{grid-template-columns:1fr}
     .vcard{grid-template-columns:1fr;padding:22px}
     .qr{order:-1}
   }
@@ -108,35 +131,54 @@
 </head>
 <body>
 
-<div class="banner"><div class="wrap">
-  <span class="label">Open to <b>Senior PM · AI &amp; Data Delivery</b> roles</span>
-  <span class="label">Paris · Remote</span>
-</div></div>
-
-<header class="hero"><div class="wrap hero-grid">
-  <div>
-    <div class="ident">
-      <img src="https://avatars.githubusercontent.com/u/63798552?v=4" alt="GitHub avatar of NicolasWs">
-      <span class="label">github.com/NicolasWs</span>
+<header class="hero"><div class="wrap">
+  <div class="idcard">
+    <div class="id-top">
+      <div>
+        <p class="id-open"><span class="pulse"></span>Open for partnerships &amp; senior roles</p>
+        <p class="id-cities">Paris · Romandie · Belgium</p>
+      </div>
+      <!-- Put your LinkedIn photo at assets/portrait.jpg; until then the GitHub avatar is shown -->
+      <img class="id-photo" src="assets/portrait.jpg" alt="Portrait of Nicolas Wajs"
+           onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/63798552?v=4'">
     </div>
-    <h1>Nicolas Wajs</h1>
-    <p class="tag">Product &amp; delivery lead for financial data platforms<span class="dot">·</span>I build AI agents and data pipelines to understand them from the inside.</p>
 
-    <div class="contact">
-      <a class="btn primary" href="mailto:nicolas.wajs@gmail.com">Email</a>
-      <a class="btn" href="https://www.linkedin.com/in/nicolaswajs" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a class="btn" href="https://github.com/NicolasWs" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="btn" href="#contact">Contact card</a>
+    <div class="id-name">
+      <h1>Nicolas Wajs</h1><span class="id-post">PRM</span>
+    </div>
+
+    <div class="id-bottom">
+      <div class="id-tags">
+        <p>product &amp; delivery lead · financial data platforms</p>
+        <p>risk manager · AI agent builder · lifelong learner</p>
+      </div>
+      <div class="id-mark">
+        <a class="id-x" href="#credentials">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg>
+          <span>Credentials</span>
+        </a>
+        <span class="id-stamp">nw · 2026</span>
+      </div>
     </div>
   </div>
 
-  <figure class="card">
-    <!-- Put your LinkedIn photo at assets/portrait.jpg; until then the GitHub avatar is shown -->
-    <img src="assets/portrait.jpg" alt="Portrait of Nicolas Wajs"
-         onerror="this.onerror=null;this.src='https://avatars.githubusercontent.com/u/63798552?v=4'">
-    <figcaption class="cap"><span>Nicolas Wajs</span><b>Paris</b></figcaption>
-  </figure>
+  <div class="contact">
+    <a class="btn primary" href="mailto:nicolas.wajs@gmail.com">Email</a>
+    <a class="btn" href="https://www.linkedin.com/in/nicolaswajs" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a class="btn" href="https://github.com/NicolasWs" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn" href="#contact">Contact card</a>
+  </div>
 </div></header>
+
+<section id="credentials" class="creds"><div class="wrap">
+  <p class="label">Credentials</p>
+  <h2>Back to school, on purpose</h2>
+  <div class="path">
+    <div class="step"><span class="yr">Finance</span><h3>Executive Master in Finance</h3><p>Went back to school after eight years in the industry, to put theory under the practice.</p></div>
+    <div class="step"><span class="yr">Risk</span><h3>Professional Risk Manager</h3><p>PRM certification from PRMIA, the Professional Risk Managers' International Association.</p></div>
+    <div class="step"><span class="yr">AI · now</span><h3>École polytechnique</h3><p>AI programme at the school whose alumni co-founded Mistral AI and many younger French AI companies.</p></div>
+  </div>
+</div></section>
 
 <section><div class="wrap">
   <p class="label">Path</p>
