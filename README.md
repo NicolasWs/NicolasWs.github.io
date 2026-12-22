@@ -7,3 +7,5 @@ Plain HTML + CSS, no build step. Served by GitHub Pages from the `main` branch r
 - `index.html` — the page
 - `assets/` — images (QVTalk logo, OpenMarketDataXL dashboard screenshot, contact QR code)
 - `nicolas-wajs.vcf` — contact card, also encoded in the QR code
+
+Live site: https://nicolasws.github.io
