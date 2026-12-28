@@ -283,11 +283,16 @@
   <article class="proj">
     <div class="num">05</div>
     <div>
-      <span class="kind">Agentic workflow · Job search</span>
-      <h3>cv-job-match</h3>
-      <p>A job-search pipeline that splits cheap work from judgment work. n8n scrapes and filters LinkedIn every week; Claude scores roles against the CV and builds tailored application packages on demand, with human review before anything is sent. The point: never pay an LLM to write 76 cover letters you'll never send.</p>
-      <div class="stack"><span>n8n</span><span>Apify</span><span>Claude</span><span>Human-in-the-loop</span><span>Google Drive</span></div>
-      <div class="links"><a href="https://github.com/NicolasWs/cv-job-match" target="_blank" rel="noopener">Code ↗</a></div>
+      <span class="kind">Multi-agent system · Job search</span>
+      <h3>AI Augmented Career Agent</h3>
+      <p>A job search that I pilot and AI agents assist. Plain code filters the openings, then four agents with one narrow job each score them, research the employer, write the letter and check it. I decide at every step on a board that stays in sync with Notion, and only I can send.</p>
+      <p class="credit">Successor to <strong>cv-job-match</strong>, my first pipeline on n8n and Claude. The principle has not changed: never pay an AI model to write cover letters you'll never send.</p>
+      <div class="stack"><span>LangGraph</span><span>Claude</span><span>career-ops</span><span>Python</span><span>Notion API</span><span>Docker</span><span>Human-in-the-loop</span></div>
+      <div class="links">
+        <a href="docs/career-agent/architecture.html">How it works: the architecture</a>
+        <span class="off">Repo private for now</span>
+      </div>
+      <img class="shot" src="assets/career-agent-board.png" width="1840" height="437" alt="The career agent's board, filled with made-up jobs: columns from To decide to Offer, with the cards that need a decision in yellow" loading="lazy">
     </div>
   </article>
 

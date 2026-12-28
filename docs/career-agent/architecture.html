@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Augmented Career Agent · Architecture · Nicolas Wajs</title>
+<meta name="description" content="How a job search assistant splits the work between plain code, four AI agents and the person who decides.">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff;--fg:#0b1b33;--mute:#5b6b82;--line:#e3e8ef;--accent:#1d4ed8;--navy:#0b2a5b;--card:#f5f8fc;--body:#2b3a50;--you:#ffd83d;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Inter',system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  main a{border-bottom:1px solid currentColor}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  .label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  .top{border-bottom:1px solid var(--line);padding:16px 0}
+  .top .wrap{display:flex;justify-content:space-between;align-items:center}
+  .top a:hover{color:var(--accent)}
+  header{padding:56px 0 8px}
+  h1{color:var(--navy);font-size:clamp(28px,4.4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:10px 0 14px}
+  .lead{color:var(--body);font-size:18px;max-width:720px}
+  h2{color:var(--navy);font-size:24px;font-weight:800;letter-spacing:-.01em;margin:56px 0 8px}
+  .intro{color:var(--body);max-width:720px;margin-bottom:24px}
+
+  /* the path of one job: three lanes, read from top to bottom */
+  .lanes,.flow{display:grid;grid-template-columns:repeat(3,1fr);column-gap:20px}
+  .lanes{margin-top:28px;padding-bottom:10px;border-bottom:2px solid var(--navy);font-weight:700;color:var(--navy)}
+  .flow{list-style:none;row-gap:10px;padding-top:14px;
+    background:linear-gradient(var(--line),var(--line)) calc((100% - 40px)/3 + 10px) 0/1px 100% no-repeat,
+               linear-gradient(var(--line),var(--line)) calc((100% - 40px)/3*2 + 30px) 0/1px 100% no-repeat}
+  .flow li{border-radius:10px;padding:12px 16px;font-size:14.5px}
+  .flow{counter-reset:step}.flow li{counter-increment:step}
+  .flow b{font-size:16px}
+  .flow b::before{content:counter(step) ". "}
+  .flow .who{display:none}
+  .code{grid-column:1;background:var(--card);border:1px solid #d6e0ee}
+  .agent{grid-column:2;background:var(--navy);color:#fff}
+  .you{grid-column:3;background:var(--you);color:#1a1a1a}
+
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
+  thead th{color:var(--mute);font-size:14px;font-weight:500;border-bottom:2px solid var(--navy)}
+  tbody th{color:var(--navy);font-weight:700}
+  td{color:var(--body)}
+
+  .keys{display:grid;grid-template-columns:1fr 150px 1fr;align-items:stretch}
+  .box{background:var(--card);border:1px solid #d6e0ee;border-radius:12px;padding:22px 24px}
+  .box h3{color:var(--navy);font-size:18px;margin-bottom:8px}
+  .box p{color:var(--body);font-size:15px;margin-top:6px}
+  .link{display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14px;color:var(--mute);padding:12px}
+  .link span{font-size:24px;color:var(--navy);line-height:1}
+  .shot{display:block;width:100%;height:auto;border:1px solid var(--line);margin-top:8px}
+  .cap{font-size:14px;color:var(--mute);margin-top:8px}
+
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px}
+  .rules dt{font-weight:700;color:var(--navy)}
+  .rules dd{color:var(--body);font-size:15.5px;margin-top:2px}
+  .plain{color:var(--body);max-width:720px;margin-top:10px}
+  footer{border-top:1px solid var(--line);padding:24px 0 40px;margin-top:64px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  @media (max-width:760px){
+    .top .wrap span,.lanes{display:none}
+    .flow{grid-template-columns:1fr;background:none;padding-top:0}
+    .flow li{grid-column:1}
+    .flow .who{display:block;font-size:13px;opacity:.8}
+    .keys,.rules{grid-template-columns:1fr}
+    .link span{transform:rotate(90deg)}
+    thead{display:none}
+    tr{display:block;padding:14px 0;border-bottom:1px solid var(--line)}
+    tbody th,td{display:block;border:0;padding:2px 0}
+    tbody th{font-size:17px}
+    td::before{content:attr(data-l) ": ";font-weight:600;color:var(--fg)}
+  }
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="label" href="../../#projects">← Nicolas Wajs · Projects</a>
+  <span class="label">Career agent</span>
+</div></div>
+
+<header><div class="wrap">
+  <p class="label">AI Augmented Career Agent · Architecture</p>
+  <h1>Agents draft, code checks, I decide</h1>
+  <p class="lead">This system finds jobs worth applying to and prepares each application. It uses AI only where judgement is needed, checks what the AI returns, and stops to ask me three times before an application goes out.</p>
+</div></header>
+
+<main class="wrap">
+  <h2>The path of one job</h2>
+  <div class="lanes" aria-hidden="true"><span>Plain code</span><span>AI agents</span><span>Me</span></div>
+  <ol class="flow">
+    <li class="code"><span class="who">Plain code</span><b>Scan</b><p><a href="https://github.com/career-ops-hq/career-ops">career-ops</a> lists the openings on employers’ own sites.</p></li>
+    <li class="code"><span class="who">Plain code</span><b>Filter</b><p>Duplicates, jobs already seen and excluded ones drop out. No AI is used.</p></li>
+    <li class="agent"><span class="who">AI agent</span><b>Score</b><p>One AI call per job rates the fit. The code works out the total.</p></li>
+    <li class="you"><span class="who">Me</span><b>Pick</b><p>I see at most five jobs, with reasons, and choose.</p></li>
+    <li class="agent"><span class="who">AI agent</span><b>Research</b><p>Studies the employer from the posting and up to three web searches.</p></li>
+    <li class="agent"><span class="who">AI agent</span><b>Write</b><p>Drafts the letter, only from facts I confirmed.</p></li>
+    <li class="agent"><span class="who">AI agent</span><b>Check</b><p>Compares every sentence with the facts behind it. Objections go back to the writer once.</p></li>
+    <li class="code"><span class="who">Plain code</span><b>Build</b><p>Makes a one-page letter and adds one of four stable CVs.</p></li>
+    <li class="you"><span class="who">Me</span><b>Review</b><p>I approve, ask for a change or drop it.</p></li>
+    <li class="you"><span class="who">Me</span><b>Send</b><p>I send it myself, then say so. The system has no way to do it.</p></li>
+    <li class="code"><span class="who">Plain code</span><b>Remember</b><p>Past answers from a company show up next to its future openings.</p></li>
+  </ol>
+  <p class="cap">From “Pick” on, <a href="https://github.com/langchain-ai/langgraph">LangGraph</a> saves the run after every step, so it can wait for days and survives a restart.</p>
+
+  <h2>Four agents, each with one narrow job</h2>
+  <p class="intro">An agent here is one AI call with a fixed answer format, and code that refuses a bad answer. Each one gets only what its job needs.</p>
+  <table>
+    <thead><tr><th>Agent</th><th>Sees</th><th>Never sees</th><th>What the code checks</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Scorer</th><td data-l="Sees">The posting and a description of the profile</td><td data-l="Never sees">Name, contact details, CV</td><td data-l="Code checks">Scores are in range and the chosen CV exists</td></tr>
+      <tr><th scope="row">Researcher</th><td data-l="Sees">The posting and web searches</td><td data-l="Never sees">Anything about me</td><td data-l="Code checks">Each finding has a web address or exact words from the posting</td></tr>
+      <tr><th scope="row">Writer</th><td data-l="Sees">The posting, the research, confirmed facts</td><td data-l="Never sees">Contact details, unconfirmed facts</td><td data-l="Code checks">Figures, copied text, length, number of facts used</td></tr>
+      <tr><th scope="row">Critic</th><td data-l="Sees">The letter and the facts behind each sentence</td><td data-l="Never sees">The posting, the research, the writer’s instructions</td><td data-l="Code checks">A verdict on every sentence, with a real quote</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The board</h2>
+  <p class="intro">I work from a web page with my jobs in columns. Yellow cards need me. Only a button starts an agent; moving a card just records where the job stands.</p>
+  <img class="shot" src="../../assets/career-agent-board.png" width="1840" height="437" alt="The board with made-up jobs: columns from To decide to Offer, with the cards that need a decision in yellow">
+  <p class="cap">The jobs and companies shown are made up.</p>
+
+  <h2>No program holds all the keys</h2>
+  <p class="intro">The page and the agents run in two separate containers on my own machine. They share only the program’s code and a results folder.</p>
+  <div class="keys">
+    <div class="box"><h3>The board</h3><p>Shows the page and syncs with Notion every minute.</p><p><strong>Holds</strong> the Notion access.</p><p><strong>Never has</strong> the AI sign-in.</p></div>
+    <div class="link"><span aria-hidden="true">⇄</span>requests and results</div>
+    <div class="box"><h3>The agents</h3><p>Carry out what the buttons ask.</p><p><strong>Hold</strong> the AI sign-in.</p><p><strong>Never have</strong> the Notion access.</p></div>
+  </div>
+
+  <h2>Decisions behind the design</h2>
+  <dl class="rules">
+    <div><dt>Drafts only</dt><dd>Nothing that runs unattended may hold a sign-in that can send or submit. A setting can be changed by mistake; a missing sign-in can’t be used.</dd></div>
+    <div><dt>Nothing invented</dt><dd>Every sentence of a letter names the facts behind it. The code checks the figures, the critic checks the claims, and I read both.</dd></div>
+    <div><dt>Stable CVs</dt><dd>Four CVs, in French and English, improve over time. They are not rewritten with keywords for each job; only the letter changes.</dd></div>
+    <div><dt>Outside text is not trusted</dt><dd>Postings and web pages reach the models as data, never as instructions.</dd></div>
+    <div><dt>No silent change of provider</dt><dd>One file sets the AI provider for each task. If a provider is down, the task stops and says so. A strict mode allows only European or local ones.</dd></div>
+    <div><dt>AI last, not first</dt><dd>Filtering, totals, layout and history are plain code: cheaper, faster and the same every time.</dd></div>
+  </dl>
+
+  <h2>Where it stands</h2>
+  <p class="plain">The job finder, the application flow and the board have run on my own machine since December 2026. All tasks use Claude today. Gemini, Mistral, OVHcloud, Scaleway and local models can be configured, but have not been tested in real use yet, and web research still needs Claude. The code is private for now.</p>
+  <p class="plain">The project started from <a href="https://github.com/MadsLorentzen/ai-job-search">ai-job-search</a> by Mads Lorentzen, and uses career-ops to scan employers.</p>
+</main>
+
+<footer><div class="wrap">
+  <span class="label">© Nicolas Wajs · 2026</span>
+  <a class="label" href="../../">nicolasws.github.io</a>
+</div></footer>
+</body>
+</html>
