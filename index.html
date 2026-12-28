@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Nicolas Wajs · Product &amp; AI delivery">
 <meta property="og:description" content="Financial data, risk platforms and AI agents — what I build and how I lead.">
-<meta property="og:image" content="https://nicolasws.github.io/assets/omdxl-dashboard.jpg">
+<meta property="og:image" content="https://nicolasws.github.io/assets/omdxl-excel-company.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,6 +83,10 @@
   .links .off{color:var(--mute)}
   .shot{margin-top:20px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(11,42,91,.10);display:block;width:100%;height:auto}
 
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .shots .shot{margin-top:16px}
+  .shot-note{margin-top:12px;font-size:14px;color:var(--mute)!important}
+
   .credit{margin-top:10px;font-size:14.5px;color:var(--mute);border-left:3px solid var(--accent);padding-left:12px}
   .credit strong{color:var(--navy)}
   .vcard{display:grid;grid-template-columns:1fr 220px;gap:32px;align-items:center;background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);padding:32px;box-shadow:0 14px 40px rgba(11,42,91,.10);max-width:760px}
@@ -124,6 +128,7 @@
   @media (max-width:720px){
     .path{grid-template-columns:1fr 1fr}
     .proj{grid-template-columns:1fr;gap:6px}
+    .shots{grid-template-columns:1fr;gap:0}
     .idcard{aspect-ratio:auto;padding:24px;gap:36px}
     .id-photo{width:76px;height:76px}
     .id-cities .br{display:none}
@@ -225,14 +230,19 @@
     <div>
       <span class="kind">Data product · Finance</span>
       <h3>OpenMarketDataXL</h3>
-      <p>Free European market data — equities, FX, €STR, the euro-area AAA curve, fundamentals — delivered where analysts actually work: Excel, spreadsheets and notebooks. A daily pipeline loads public sources, quality checks run with every load, and an Excel add-in exposes <code>OMD_*</code> functions in any cell. A live Bloomberg-style dashboard in Quadratic sits on the same views.</p>
+      <p>Free European market data — equities, FX, €STR, the euro-area AAA curve, fundamentals — delivered where analysts actually work: Excel, spreadsheets and notebooks. A daily pipeline loads public sources, quality checks run with every load, and an Excel add-in brings the data into any cell, by button or by formula. A workbook of terminal-style dashboards (company, currencies, rates, energy) refreshes in one click, and a live Quadratic dashboard sits on the same views.</p>
       <div class="stack"><span>OpenBB</span><span>Dagster</span><span>dlt</span><span>ClickHouse</span><span>xlwings</span><span>Quadratic</span><span>Python</span></div>
       <div class="links">
         <a href="docs/openmarketdataxl/OpenMarketDataXL_Teaching_Deck.pdf" target="_blank" rel="noopener">Teaching deck (PDF) ↗</a>
         <a href="docs/openmarketdataxl/OpenMarketDataXL_Teaching_Deck.pptx">Download .pptx with speaker notes</a>
         <span class="off">Repo private · demo on request</span>
       </div>
-      <img class="shot" src="assets/omdxl-dashboard.jpg" alt="OpenMarketDataXL live dashboard in Quadratic: CAC 40 and S&amp;P 500 tiles and a 44-name watchlist" loading="lazy">
+      <a href="assets/omdxl-excel-company.png"><img class="shot" src="assets/omdxl-excel-company.png" width="1001" height="528" alt="OpenMarketDataXL in Excel: the add-in's ribbon above a company dashboard for LVMH, with key figures, price chart and performance against the CAC 40" loading="lazy"></a>
+      <div class="shots">
+        <a href="assets/omdxl-excel-addin.png"><img class="shot" src="assets/omdxl-excel-addin.png" width="858" height="342" alt="The add-in's task pane in Excel: it writes a price history formula into the sheet, which fills with a year of Apple closing prices" loading="lazy"></a>
+        <a href="assets/omdxl-excel-energy.png"><img class="shot" src="assets/omdxl-excel-energy.png" width="1001" height="399" alt="Energy dashboard in Excel: Brent, WTI, gas prices and refining margin, with a Brent and WTI chart" loading="lazy"></a>
+      </div>
+      <p class="shot-note">In Excel, December 2026: the company dashboard, the add-in writing a formula, and the energy dashboard. Rows marked SAMPLE are placeholders until their source is connected.</p>
     </div>
   </article>
 
