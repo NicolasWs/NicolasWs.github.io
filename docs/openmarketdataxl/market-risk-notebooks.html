@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing and risk, worked through · Nicolas Wajs</title>
+<meta name="claude:search" content="A case study on pricing and market-risk indicators for four US-listed ETFs, 2015 to 2026. It explains returns, volatility, fat tails, drawdown, correlation, Value at Risk, backtesting, portfolio optimisation and Black-Scholes, with formulas and charts.">
+<meta name="description" content="Market-risk and pricing indicators on four ETFs, with the maths, the results and their limits.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff;--fg:#0b1b33;--mute:#5b6b82;--line:#e3e8ef;--accent:#1d4ed8;--navy:#0b2a5b;--card:#f5f8fc;--body:#2b3a50;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--body);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  .label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+  header{padding:40px 0 36px}
+  header .back{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+  h1{font-size:clamp(32px,6vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--navy);margin:28px 0 16px}
+  .lead{font-size:19px;max-width:720px}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  h2{color:var(--navy);font-size:clamp(21px,3vw,27px);font-weight:800;letter-spacing:-.01em;margin:6px 0 16px}
+  h3{color:var(--navy);font-size:17px;margin:28px 0 6px}
+  p,ul,ol{max-width:720px;margin-bottom:14px}
+  ul,ol{padding-left:20px}
+  .maths{background:var(--card);border:1px solid var(--line);padding:16px 20px;margin:18px 0;overflow-x:auto}
+  .maths math{display:block;margin:8px 0;font-size:1.08rem;color:var(--fg)}
+  .maths p{font-size:14px;color:var(--mute);margin:8px 0 0}
+  figure{margin:22px 0}
+  figure img{display:block;width:100%;height:auto;border:1px solid var(--line);box-shadow:0 8px 24px rgba(11,42,91,.10)}
+  figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+  .read{border-left:3px solid var(--accent);padding-left:14px;margin:18px 0;max-width:720px;color:var(--fg)}
+  .scroll{overflow-x:auto;margin:18px 0}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+  .toc{columns:2;font-size:15px}
+  @media (max-width:640px){.toc{columns:1}}
+  footer{border-top:1px solid var(--line);padding:28px 0 48px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="back" href="../../index.html#projects">← Nicolas Wajs · Projects</a>
+  <h1>Pricing and risk, worked through</h1>
+  <p class="lead">What did four very different assets earn, what risk did they carry, and how far can the usual risk numbers be trusted? A case study on <strong>OpenMarketDataXL</strong>, my free market-data platform for the classroom.</p>
+  <p class="label">SPY · EFA · TLT · GLD &nbsp;|&nbsp; 3,015 trading days, 2 Jan 2015 to 29 Dec 2026 &nbsp;|&nbsp; USD</p>
+  <p>SPY holds large US shares, EFA developed-market shares outside North America, TLT long US Treasury bonds and GLD gold. Data flows from public sources through Dagster and dlt into ClickHouse, and Jupyter notebooks read it from there.</p>
+  <ol class="toc">
+    <li><a href="#return">Return</a></li>
+    <li><a href="#tails">Volatility and fat tails</a></li>
+    <li><a href="#clustering">Volatility clustering</a></li>
+    <li><a href="#drawdown">Drawdown and diversification</a></li>
+    <li><a href="#var">Value at Risk, and its backtest</a></li>
+    <li><a href="#portfolio">Optimisation, out of sample</a></li>
+    <li><a href="#pricing">Pricing and hedging an option</a></li>
+    <li><a href="#method">Method and limits</a></li>
+  </ol>
+</div></header>
+
+<section><div class="wrap">
+  <span class="label">The headline figures</span>
+  <h2>One table, then the reasoning behind each line</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>SPY</th><th>EFA</th><th>TLT</th><th>GLD</th></tr></thead>
+    <tbody>
+      <tr><td>Annual return (CAGR)</td><td>13.12%</td><td>7.35%</td><td>-1.08%</td><td>9.13%</td></tr>
+      <tr><td>Annual volatility</td><td>17.64%</td><td>17.23%</td><td>14.69%</td><td>16.54%</td></tr>
+      <tr><td>Skewness</td><td>-0.56</td><td>-0.98</td><td>0.00</td><td>-0.60</td></tr>
+      <tr><td>Excess kurtosis</td><td>14.05</td><td>13.94</td><td>4.52</td><td>6.83</td></tr>
+      <tr><td>1-day VaR, 95%</td><td>1.66%</td><td>1.59%</td><td>1.48%</td><td>1.62%</td></tr>
+      <tr><td>1-day expected shortfall, 95%</td><td>2.69%</td><td>2.53%</td><td>2.01%</td><td>2.45%</td></tr>
+      <tr><td>Maximum drawdown</td><td>-33.70%</td><td>-34.19%</td><td>-48.35%</td><td>-34.89%</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="return"><div class="wrap">
+  <span class="label">1 · Return</span>
+  <h2>A price chart is not a performance chart</h2>
+  <p>A fund pays distributions. When it does, its price drops by about the amount paid, although the holder has lost nothing. So I measure performance on a total-return index, which reinvests each distribution on its ex-date.</p>
+  <div class="maths">
+    <math display="block"><mrow><msub><mi>r</mi><mi>t</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>P</mi><mi>t</mi></msub><mo>+</mo><msub><mi>D</mi><mi>t</mi></msub></mrow><msub><mi>P</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mfrac><mo>−</mo><mn>1</mn><mspace width="2em"/><msub><mi>I</mi><mi>t</mi></msub><mo>=</mo><msub><mi>I</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>t</mi></msub><mo>)</mo></mrow></math>
+    <math display="block"><mrow><mtext>CAGR</mtext><mo>=</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>I</mi><mi>T</mi></msub><msub><mi>I</mi><mn>0</mn></msub></mfrac><mo>)</mo></mrow><mrow><mn>252</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></math>
+    <p>P is the price, D the distribution, n the number of daily returns. CAGR is the constant yearly rate that gives the same end value.</p>
+  </div>
+  <figure><img src="../../assets/omdxl-nb-growth.png" alt="Growth of 100 US dollars from 2015 on a log scale for SPY, EFA, TLT and GLD"><figcaption>100 USD invested in January 2015. On a log scale, equal vertical distances are equal percentage moves.</figcaption></figure>
+  <figure><img src="../../assets/omdxl-nb-dividends.png" alt="Total return against price only for each of the four funds"><figcaption>Total return against price only.</figcaption></figure>
+  <p class="read">SPY turned 100 into 437 with distributions reinvested, against about 358 on price alone. TLT lost a third of its price but only about an eighth of the investor's money: its coupons paid back part of the loss. Gold pays nothing, so its two lines coincide.</p>
+</div></section>
+
+<section id="tails"><div class="wrap">
+  <span class="label">2 · Volatility and fat tails</span>
+  <h2>Volatility says how wide, not how bad</h2>
+  <p>Volatility is the standard deviation of daily returns, scaled to a year. The square-root rule assumes that returns are independent with a constant variance. Sections 2 and 3 show that neither holds well, so it is a convention for comparing assets, not a law.</p>
+  <div class="maths">
+    <math display="block"><mrow><msub><mi>σ</mi><mtext>annual</mtext></msub><mo>=</mo><msqrt><mn>252</mn></msqrt><mo>·</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>−</mo><mover><mi>r</mi><mo>¯</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>
+    <math display="block"><mrow><mtext>skew</mtext><mo>=</mo><mfrac><mrow><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><mi>r</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>3</mn></msup><mo>]</mo></mrow><msup><mi>σ</mi><mn>3</mn></msup></mfrac><mspace width="2em"/><mtext>excess kurtosis</mtext><mo>=</mo><mfrac><mrow><mi>E</mi><mo>[</mo><msup><mrow><mo>(</mo><mi>r</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>4</mn></msup><mo>]</mo></mrow><msup><mi>σ</mi><mn>4</mn></msup></mfrac><mo>−</mo><mn>3</mn></mrow></math>
+    <p>A normal distribution has zero skew and zero excess kurtosis. Negative skew means the large moves lean downward; high kurtosis means extreme days are far more common than the bell curve allows.</p>
+  </div>
+  <figure><img src="../../assets/omdxl-nb-tails.png" alt="Histograms with a normal curve and quantile-quantile plots for the four funds"><figcaption>Above, histograms on a log scale against the normal curve. Below, Q-Q plots: points on the red line would be normal.</figcaption></figure>
+  <p class="read">A normal law expects about 0.2 days beyond four standard deviations in this sample. SPY had 21, EFA 16, GLD 12 and TLT 9. SPY's worst day was -10.94% on 16 March 2020. A risk model built on the bell curve would treat such a day as practically impossible.</p>
+</div></section>
+
+<section id="clustering"><div class="wrap">
+  <span class="label">3 · Volatility clustering</span>
+  <h2>The direction is hard to forecast, the size less so</h2>
+  <figure><img src="../../assets/omdxl-nb-clustering.png" alt="Autocorrelation of returns and of squared returns for the four funds"><figcaption>Autocorrelation up to 40 days. Returns (top) carry little memory; squared returns (bottom) carry a lot.</figcaption></figure>
+  <p>Calm days follow calm days, and violent days follow violent ones. GARCH(1,1) writes that down: today's variance mixes a long-run level, yesterday's shock and yesterday's variance.</p>
+  <div class="maths">
+    <math display="block"><mrow><msubsup><mi>σ</mi><mi>t</mi><mn>2</mn></msubsup><mo>=</mo><mi>ω</mi><mo>+</mo><mi>α</mi><msubsup><mi>ε</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>+</mo><mi>β</mi><msubsup><mi>σ</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup></mrow></math>
+    <math display="block"><mrow><msubsup><mi>σ</mi><mtext>long run</mtext><mn>2</mn></msubsup><mo>=</mo><mfrac><mi>ω</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi><mo>−</mo><mi>β</mi></mrow></mfrac><mspace width="2em"/><mtext>half-life</mtext><mo>=</mo><mfrac><mrow><mi>ln</mi><mn>0.5</mn></mrow><mrow><mi>ln</mi><mo>(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>)</mo></mrow></mfrac></mrow></math>
+    <p>Estimated by maximum likelihood.</p>
+  </div>
+  <p>For SPY, α = 0.171 and β = 0.796. A shock loses half its effect in about 21 trading days, and long-run volatility is 17.5%. After dividing returns by the model's volatility, the clustering in the squares is gone (Ljung-Box p-value 0.39).</p>
+  <figure><img src="../../assets/omdxl-nb-vix.png" alt="VIX, GARCH volatility and realised volatility over the following 21 days"><figcaption>The VIX (implied by option prices), GARCH, and the volatility that actually followed. Late 2021 onward.</figcaption></figure>
+  <p class="read">The VIX stood 3.3 points above the volatility that followed, on average: buyers of protection paid a premium over what happened. As a forecast it still did slightly better than GARCH (error 7.0 against 7.5 points), even though GARCH was fitted on the whole sample, which flatters it.</p>
+</div></section>
+
+<section id="drawdown"><div class="wrap">
+  <span class="label">4 · Drawdown and diversification</span>
+  <h2>The "safe" asset fell the furthest</h2>
+  <div class="maths">
+    <math display="block"><mrow><msub><mtext>DD</mtext><mi>t</mi></msub><mo>=</mo><mfrac><msub><mi>I</mi><mi>t</mi></msub><mrow><munder><mi>max</mi><mrow><mi>s</mi><mo>≤</mo><mi>t</mi></mrow></munder><msub><mi>I</mi><mi>s</mi></msub></mrow></mfrac><mo>−</mo><mn>1</mn><mspace width="2em"/><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>w</mi><mo>⊤</mo></msup><mi>Σ</mi><mi>w</mi></mrow></math>
+    <p>w holds the portfolio weights and Σ the covariance matrix of the assets.</p>
+  </div>
+  <figure><img src="../../assets/omdxl-nb-drawdown.png" alt="Drawdown from the previous peak for each fund"><figcaption>Loss from the previous peak.</figcaption></figure>
+  <p>SPY fell 33.7% in five weeks in early 2020 and had recovered by August. TLT fell 48.3% from August 2020 to October 2023 as interest rates rose, and had not recovered by the end of the sample. Long bonds carry little default risk and a lot of rate risk.</p>
+  <figure><img src="../../assets/omdxl-nb-correlation.png" alt="Correlation matrix of daily returns and rolling six-month correlation with SPY"><figcaption>Correlation over the whole period, and over rolling six-month windows.</figcaption></figure>
+  <p class="read">Holding the four in equal weights gave 10.4% volatility, against 16.5% on average for the assets alone. But the protection is not stable. The correlation between SPY and TLT was negative every year from 2015 to 2021, and positive every year from 2022. In 2022 shares and long bonds fell together, so one correlation figure for the whole period hides the thing that matters most.</p>
+</div></section>
+
+<section id="var"><div class="wrap">
+  <span class="label">5 · Value at Risk</span>
+  <h2>Three models, and all three fail the test</h2>
+  <p>VaR at 99% is the daily loss exceeded one day in a hundred. It says nothing about how bad that day is. Expected shortfall answers that: the average loss on the days beyond the VaR.</p>
+  <div class="maths">
+    <math display="block"><mrow><msub><mtext>VaR</mtext><mi>α</mi></msub><mo>=</mo><mo>−</mo><msub><mi>q</mi><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow></msub><mo>(</mo><mi>r</mi><mo>)</mo><mspace width="2em"/><msub><mtext>ES</mtext><mi>α</mi></msub><mo>=</mo><mo>−</mo><mi>E</mi><mo>[</mo><mi>r</mi><mo>∣</mo><mi>r</mi><mo>≤</mo><mo>−</mo><msub><mtext>VaR</mtext><mi>α</mi></msub><mo>]</mo></mrow></math>
+  </div>
+  <p>Equal-weight portfolio, one day:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Method</th><th>VaR 95%</th><th>VaR 99%</th><th>ES 99%</th></tr></thead>
+    <tbody>
+      <tr><td>Historical</td><td>0.98%</td><td>1.67%</td><td>2.50%</td></tr>
+      <tr><td>Normal</td><td>1.05%</td><td>1.50%</td><td>1.72%</td></tr>
+      <tr><td>Cornish-Fisher</td><td>0.97%</td><td>2.96%</td><td>-</td></tr>
+    </tbody>
+  </table></div>
+  <p>At 95% the methods agree. At 99% the normal model understates the loss, above all the expected shortfall. Cornish-Fisher corrects for skew and kurtosis, but overshoots when tails are this fat.</p>
+  <p>A VaR is only useful if it breaks about as often as it claims. I forecast each day from earlier days only, then counted the breaches. Kupiec tests their number; Christoffersen tests whether one breach makes the next more likely.</p>
+  <div class="maths">
+    <math display="block"><mrow><msub><mtext>LR</mtext><mtext>Kupiec</mtext></msub><mo>=</mo><mo>−</mo><mn>2</mn><mi>ln</mi><mfrac><mrow><msup><mi>p</mi><mi>x</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>x</mi></mrow></msup></mrow><mrow><msup><mover><mi>p</mi><mo>^</mo></mover><mi>x</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mover><mi>p</mi><mo>^</mo></mover><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>x</mi></mrow></msup></mrow></mfrac><mo>∼</mo><msup><mi>χ</mi><mn>2</mn></msup><mo>(</mo><mn>1</mn><mo>)</mo></mrow></math>
+    <p>p = 1% is the promised breach rate, x the number of breaches in n days, and p̂ = x/n the observed rate. A small p-value rejects the model.</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Model (99%)</th><th>Breaches</th><th>Expected</th><th>Kupiec p</th><th>Christoffersen p</th></tr></thead>
+    <tbody>
+      <tr><td>Historical, 250 days</td><td>41</td><td>28</td><td>0.0172</td><td>&lt; 0.0001</td></tr>
+      <tr><td>Normal, 250 days</td><td>59</td><td>28</td><td>&lt; 0.0001</td><td>0.0015</td></tr>
+      <tr><td>EWMA, λ = 0.94</td><td>51</td><td>28</td><td>0.0001</td><td>0.0157</td></tr>
+    </tbody>
+  </table></div>
+  <figure><img src="../../assets/omdxl-nb-backtest.png" alt="Daily returns with each VaR forecast and its breaches marked in red"><figcaption>Red dots are the days that broke the forecast.</figcaption></figure>
+  <p class="read">All three are rejected at the 5% level, on the number of breaches and on their clustering. The historical model counts best but reacts slowly. EWMA reacts fast, so its breaches cluster less, but its normal quantile is too thin. The next step would be a filtered historical simulation: a fast volatility estimate combined with the observed fat tails.</p>
+  <h3>Where the risk sits</h3>
+  <p>Risk does not split like money. Each asset's share of the portfolio's VaR follows from its covariance with the whole:</p>
+  <div class="maths">
+    <math display="block"><mrow><msub><mtext>CVaR</mtext><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>α</mi></msub><mfrac><mrow><msub><mi>w</mi><mi>i</mi></msub><msub><mrow><mo>(</mo><mi>Σ</mi><mi>w</mi><mo>)</mo></mrow><mi>i</mi></msub></mrow><msub><mi>σ</mi><mi>p</mi></msub></mfrac><mspace width="2em"/><munder><mo>∑</mo><mi>i</mi></munder><msub><mtext>CVaR</mtext><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>α</mi></msub><msub><mi>σ</mi><mi>p</mi></msub></mrow></math>
+    <p>Here CVaR means component VaR, under a normal model.</p>
+  </div>
+  <figure><img src="../../assets/omdxl-nb-contribution.png" alt="Equal shares of money against unequal shares of risk"><figcaption>A quarter of the money in each; very unequal shares of risk.</figcaption></figure>
+  <p class="read">The two share funds are half the money and about two thirds of the risk. TLT is a quarter of the money and about a ninth of the risk.</p>
+</div></section>
+
+<section id="portfolio"><div class="wrap">
+  <span class="label">6 · Optimisation</span>
+  <h2>The "optimal" portfolio lost to the naive one</h2>
+  <p>Markowitz optimisation picks the weights with the lowest variance, or with the highest return per unit of risk.</p>
+  <div class="maths">
+    <math display="block"><mrow><munder><mi>max</mi><mi>w</mi></munder><mspace width="0.5em"/><mfrac><mrow><msup><mi>w</mi><mo>⊤</mo></msup><mi>μ</mi><mo>−</mo><msub><mi>r</mi><mi>f</mi></msub></mrow><msqrt><mrow><msup><mi>w</mi><mo>⊤</mo></msup><mi>Σ</mi><mi>w</mi></mrow></msqrt></mfrac><mspace width="1.5em"/><mtext>with</mtext><mspace width="0.5em"/><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.5em"/><msub><mi>w</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow></math>
+    <p>The ratio is the Sharpe ratio. The risk-free rate is set to zero here.</p>
+  </div>
+  <p>I estimated the weights on 2015 to 2020, then held them from 2021, on data the optimiser had never seen.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Portfolio, from 2021</th><th>Return (mean)</th><th>Volatility</th><th>Sharpe</th><th>Max drawdown</th></tr></thead>
+    <tbody>
+      <tr><td>Equal weight</td><td>7.1%</td><td>11.5%</td><td>0.62</td><td>-23.6%</td></tr>
+      <tr><td>Maximum Sharpe</td><td>5.3%</td><td>11.0%</td><td>0.48</td><td>-25.2%</td></tr>
+      <tr><td>Minimum variance</td><td>3.7%</td><td>10.9%</td><td>0.34</td><td>-26.4%</td></tr>
+    </tbody>
+  </table></div>
+  <figure><img src="../../assets/omdxl-nb-outofsample.png" alt="Growth of 100 US dollars from 2021 for the three portfolios"><figcaption>100 USD from 2021.</figcaption></figure>
+  <p class="read">Both optimised portfolios put 40% or more into long bonds, because bonds had been calm and negatively correlated with shares. That relationship then reversed. Optimisation amplifies the errors in its inputs; a result on the estimation sample proves very little.</p>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <span class="label">7 · Pricing</span>
+  <h2>What an option is worth, and what hedging it costs</h2>
+  <div class="maths">
+    <math display="block"><mrow><mi>C</mi><mo>=</mo><mi>S</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>q</mi><mi>T</mi></mrow></msup><mi>N</mi><mo>(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>)</mo><mo>−</mo><mi>K</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mi>T</mi></mrow></msup><mi>N</mi><mo>(</mo><msub><mi>d</mi><mn>2</mn></msub><mo>)</mo></mrow></math>
+    <math display="block"><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mi>ln</mi><mo>(</mo><mi>S</mi><mo>/</mo><mi>K</mi><mo>)</mo><mo>+</mo><mo>(</mo><mi>r</mi><mo>−</mo><mi>q</mi><mo>+</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn><mo>)</mo><mi>T</mi></mrow><mrow><mi>σ</mi><msqrt><mi>T</mi></msqrt></mrow></mfrac><mspace width="2em"/><msub><mi>d</mi><mn>2</mn></msub><mo>=</mo><msub><mi>d</mi><mn>1</mn></msub><mo>−</mo><mi>σ</mi><msqrt><mi>T</mi></msqrt></mrow></math>
+    <p>Black-Scholes-Merton for a European call: spot S, strike K, maturity T, rate r, dividend yield q, volatility σ, and N the normal distribution function.</p>
+  </div>
+  <p>On 29 December 2026: SPY at 736.27, one-year realised volatility 15.8% (the VIX stood at 15.6%), dividend yield 1.08%, and a rate of 4%, which is my assumption. A three-month at-the-money call is worth 25.85 and the put 20.50. They satisfy put-call parity, and a binomial tree and a Monte Carlo simulation converge to the same call price. A one-year American put is worth 2.23 more than the European one: the value of exercising early.</p>
+  <p>The Greeks are the sensitivities of that price: delta to the spot, gamma to delta itself, vega to volatility, theta to time and rho to the rate.</p>
+  <figure><img src="../../assets/omdxl-nb-greeks.png" alt="Call price and its five Greeks against spot for three maturities"><figcaption>Price and Greeks across spot levels, at 1, 3 and 12 months.</figcaption></figure>
+  <h3>Delta hedging on a real path</h3>
+  <p>Sell a three-month at-the-money call, then hold delta shares and rebalance daily. To first order, the hedged seller's daily result compares the volatility sold with the volatility that happens:</p>
+  <div class="maths">
+    <math display="block"><mrow><mtext>P&amp;L</mtext><mo>≈</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>Γ</mi><msup><mi>S</mi><mn>2</mn></msup><mrow><mo>(</mo><msup><msub><mi>σ</mi><mtext>sold</mtext></msub><mn>2</mn></msup><mi>Δ</mi><mi>t</mi><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>Δ</mi><mi>S</mi></mrow><mi>S</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>)</mo></mrow></mrow></math>
+  </div>
+  <figure><img src="../../assets/omdxl-nb-hedging.png" alt="SPY price and the cumulative profit and loss of the hedged short call"><figcaption>29 September to 29 December 2026.</figcaption></figure>
+  <p class="read">The call was sold at 13.0% volatility for 22.55; the market then delivered 22.1%. The hedged position lost 10.08 per share, 45% of the premium. One day, a 4.4% fall on 5 November, took it from +0.69 to -5.07. Delta hedging removes the direction, not the risk of a jump.</p>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <span class="label">8 · Method and limits</span>
+  <h2>How far to believe these numbers</h2>
+  <h3>What was checked</h3>
+  <ul>
+    <li>The total-return series was compared with Yahoo Finance's adjusted close: the growth over the period agrees within 0.12%.</li>
+    <li>VaR forecasts use past data only, and the portfolio weights were tested on later data.</li>
+    <li>Option prices are cross-checked by three methods and by put-call parity.</li>
+  </ul>
+  <h3>What these results do not show</h3>
+  <ul>
+    <li>Four funds chosen today, knowing they survived and are widely used.</li>
+    <li>Everything is in US dollars: a euro investor also carries currency risk.</li>
+    <li>No trading costs, taxes or bid-ask spread. The portfolios are rebalanced daily.</li>
+    <li>The GARCH parameters are fitted on the whole sample.</li>
+    <li>Prices come from a free public source, suitable for teaching, not for trading.</li>
+    <li>OpenMarketDataXL holds no option chains or factor data, so there is no volatility smile and no factor model.</li>
+  </ul>
+  <p>Past results describe one period. None of this is investment advice.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Built on OpenMarketDataXL with Python (pandas, SciPy, statsmodels, matplotlib). The notebooks were written with an AI coding agent, Claude Code, under my direction. The choice of topics was inspired by <a href="https://github.com/capuanomassimo/computational-finance">capuanomassimo/computational-finance</a>; the code is separate.</p>
+  <p><a href="../../index.html#projects">← Back to projects</a></p>
+</div></footer>
+</body>
+</html>
